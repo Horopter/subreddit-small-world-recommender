@@ -3,22 +3,21 @@ import logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 def load_graph(filepath):
-    edges = []
+    edges = {}
     with open(filepath, 'r') as f:
         next(f) # skip header
         for line in f:
             parts = line.strip().split('\t')
             if len(parts) > 1:
-                edges.append((parts[0], parts[1]))
+                u, v = parts[0], parts[1]
+                if u not in edges:
+                    edges[u] = []
+                edges[u].append(v)
     return edges
 
 def get_neighbors(edges, node):
-    # This is O(E)! Terribly slow for 1 million edges
-    neighbors = []
-    for u, v in edges:
-        if u == node:
-            neighbors.append(v)
-    return neighbors
+    # Optimized to O(1) using adjacency dict!
+    return edges.get(node, [])
 
 def recommend(edges, query_node):
     logging.info("Starting naive recommendation for %s", query_node)
