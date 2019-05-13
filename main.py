@@ -20,16 +20,28 @@ def get_neighbors(edges, node):
     return edges.get(node, [])
 
 def recommend(edges, query_node):
-    logging.info("Starting naive recommendation for %s", query_node)
-    neighbors = get_neighbors(edges, query_node)
+    logging.info("Starting BFS recommendation for %s", query_node)
     
-    # Just recommend neighbors of neighbors naively
-    recs = []
-    for n in neighbors:
-        for nn in get_neighbors(edges, n):
-            if nn != query_node:
-                recs.append(nn)
-    return list(set(recs))[:5]
+    # Fix memory explosion and infinite loops with a visited set and depth constraint
+    visited = set([query_node])
+    queue = [(query_node, 0)]
+    recs = set()
+    
+    while queue:
+        current, depth = queue.pop(0)
+        
+        if depth >= 2:
+            continue
+            
+        for neighbor in get_neighbors(edges, current):
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append((neighbor, depth + 1))
+                if depth == 1:
+                    # Collect 2nd degree connections
+                    recs.add(neighbor)
+                    
+    return list(recs)[:5]
 
 if __name__ == "__main__":
     logging.info("Loading Reddit body dataset...")
